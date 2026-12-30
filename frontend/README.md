@@ -11,13 +11,13 @@ Versions are exact and come from [`package.json`](package.json); every change to
 | Part            | Package and version                                                                                                    |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Runtime         | Node.js 24 (pinned in [`.nvmrc`](../.nvmrc)), pnpm 11.28.5, TypeScript 6.0.3                                           |
-| Framework       | Next.js 16.4.0 (App Router), React 19.3.0                                                                              |
-| State and data  | Redux Toolkit 2.13.0 with react-redux 9.3.0 (`createAsyncThunk`, no RTK Query), axios 1.20.0                           |
-| Forms           | react-hook-form 7.87.0, `@hookform/resolvers` 5.9.1, Zod 4.6.5                                                         |
-| UI              | Tailwind CSS 4.3.3, shadcn 4.21.4 on radix-ui 1.7.0, lucide-react 1.52.0 icons, sonner 2.0.8 toasts, next-themes 0.4.6 |
+| Framework       | Next.js 16.4.5 (App Router), React 19.3.0                                                                              |
+| State and data  | Redux Toolkit 2.13.0 with react-redux 9.3.0 (`createAsyncThunk`, no RTK Query), axios 1.21.0                           |
+| Forms           | react-hook-form 7.87.0, `@hookform/resolvers` 5.9.1, Zod 4.6.6                                                         |
+| UI              | Tailwind CSS 4.3.3, shadcn 4.22.2 on radix-ui 1.7.0, lucide-react 1.52.0 icons, sonner 2.0.8 toasts, next-themes 0.4.6 |
 | API types       | openapi-typescript 7.13.0, generated from the API's OpenAPI document                                                   |
 | Tests           | Vitest 5.0.3, Testing Library (React 16.3.3, user-event 14.6.7, jest-dom 7.0.1), jsdom 30.1.2                          |
-| Lint and format | ESLint 10.12.0 with `eslint-config-next` 16.4.0 and typescript-eslint 8.71.1, Prettier 3.9.9                           |
+| Lint and format | ESLint 10.12.0 with `eslint-config-next` 16.4.5 and typescript-eslint 8.71.1, Prettier 3.9.9                           |
 
 ## Run it
 
