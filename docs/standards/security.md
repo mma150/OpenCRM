@@ -40,13 +40,14 @@ Secrets are caught in three places, because each layer has a gap the next one co
   | `backend/` | `@prisma/engines`, `prisma`, `esbuild` |
   | `frontend/` | `unrs-resolver`, `sharp` |
 
-- **Release age.** pnpm refuses a release younger than one day (`minimumReleaseAge`). Two shadcn releases were younger on 2026-10-08 and are listed in `minimumReleaseAgeExclude` in `frontend/pnpm-workspace.yaml` (`shadcn@4.21.4`, `@shadcn/registry@0.1.3`). Remove both lines once the releases are a day old.
-- **Overrides.** Two transitive packages reach the backend through the Prisma CLI with a high advisory on the day the dependencies were pinned. They are overridden in `backend/pnpm-workspace.yaml`:
+- **Release age.** pnpm refuses a release younger than one day (`minimumReleaseAge`).
+- **Overrides.** Three transitive packages reach the backend through the Prisma CLI with a high advisory. They are overridden in `backend/pnpm-workspace.yaml`:
 
   | Override | Version forced | Why | Remove when |
   | --- | --- | --- | --- |
   | `deepmerge-ts` | `>=8.0.0` | Patched version of a transitive dependency of the Prisma CLI | A Prisma release depends on a patched `deepmerge-ts` itself. Delete the override, run `pnpm install` and `pnpm audit --audit-level=high` in `backend/`; if it exits 0, keep it deleted. |
-  | `mysql2` | `>=3.23.1` | Patched version of a transitive dependency of the Prisma CLI | The same test with `mysql2`. |
+  | `effect` | `^3.22.1` | Patched version of a transitive dependency of the Prisma CLI, which pins an older one exactly | The same test with `effect`. |
+  | `mysql2` | `>=3.25.0` | Patched version of a transitive dependency of the Prisma CLI | The same test with `mysql2`. |
 
 - **Majors to hold back.** `typescript` (both apps; typescript-eslint does not support TypeScript 7), `@types/node` (both apps; it must follow the Node major in `.nvmrc`) and, in the backend, `prisma`, `@prisma/client` and `@prisma/adapter-pg` (Prisma 8 is a deliberate migration). Do not update these as part of a routine change.
 

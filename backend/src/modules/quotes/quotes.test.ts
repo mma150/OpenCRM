@@ -1082,7 +1082,7 @@ describe("POST /quotes/:id/send with an email", () => {
   async function makeQuoteToSend(): Promise<Quote> {
     return makeQuote({
       issueDate: "2026-11-01",
-      validUntil: "2026-12-01",
+      validUntil: "2099-12-01",
       discountType: "AMOUNT",
       discountValue: 61,
       lines: [
@@ -1108,7 +1108,7 @@ describe("POST /quotes/:id/send with an email", () => {
       "Ravi Rep",
       "",
       "Quote Q-0001 is attached as Q-0001.pdf.",
-      "Issued 2026-11-01, valid until 2026-12-01",
+      "Issued 2026-11-01, valid until 2099-12-01",
       "",
       "Subtotal: $2,061.00",
       "Discount: -$61.00",

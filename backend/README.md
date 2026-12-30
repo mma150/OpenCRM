@@ -13,7 +13,7 @@ Versions are exact and come from [`package.json`](package.json); every change to
 | Runtime                 | Node.js 24 (pinned in [`.nvmrc`](../.nvmrc)), pnpm 11.28.5, ES modules, TypeScript 6.0.3             |
 | HTTP                    | Express 5.2.1, helmet 8.3.0, cors 2.8.6, cookie-parser 1.4.7, express-rate-limit 8.7.0               |
 | Database                | PostgreSQL 18, Prisma 7.10.0 with the `pg` driver adapter (`@prisma/adapter-pg` 7.10.0, `pg` 8.23.1) |
-| Validation and contract | Zod 4.6.5, `@asteasolutions/zod-to-openapi` 9.1.0 (OpenAPI 3.1)                                      |
+| Validation and contract | Zod 4.6.6, `@asteasolutions/zod-to-openapi` 9.1.0 (OpenAPI 3.1)                                      |
 | Passwords               | `@node-rs/argon2` 2.2.0 (Argon2id)                                                                   |
 | Email and PDF           | nodemailer 10.0.14, pdfkit 0.20.2                                                                    |
 | Logging                 | pino 10.4.0, pino-http 11.0.0 (pino-pretty 13.2.0 in development)                                    |
