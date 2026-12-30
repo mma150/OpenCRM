@@ -130,7 +130,7 @@ OpenCRM/
 │   ├── decisions/   One-page records of the big decisions
 │   └── design/      Design mock-ups made before the screens were built (not screenshots)
 ├── scripts/      Repository checks and commit-hook helpers
-├── .github/      CI workflows, Dependabot, issue and pull request templates
+├── .github/      CI workflows, issue and pull request templates
 └── compose.yaml  The local development stack: db, mailpit, api, web
 ```
 

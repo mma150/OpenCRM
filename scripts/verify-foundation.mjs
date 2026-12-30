@@ -6,7 +6,7 @@
 // placeholders that are still unfilled, and exits 1 if any check failed.
 //
 // No dependencies: only node: modules and the root commitlint configuration. Workflow
-// and Dependabot files are checked as text (there is no YAML parser here on purpose), so
+// files are checked as text (there is no YAML parser here on purpose), so
 // every rule below is written against the layout those files actually use.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -34,7 +34,7 @@ function readJson(file) {
   return JSON.parse(read(file));
 }
 
-/** Removes whole-line comments (workflow and Dependabot files). Line numbers are kept. */
+/** Removes whole-line comments (workflow files). Line numbers are kept. */
 function stripComments(text) {
   return text
     .split("\n")
@@ -303,7 +303,6 @@ check("Required files exist", () => {
     "docs/standards/testing.md",
     // GitHub
     ...WORKFLOWS,
-    ".github/dependabot.yml",
     ".github/PULL_REQUEST_TEMPLATE.md",
     ".github/ISSUE_TEMPLATE/bug-report.yml",
     ".github/ISSUE_TEMPLATE/feature-request.yml",
@@ -387,7 +386,6 @@ check("Required headings exist", () => {
       "Secret scanning",
       "Dependency rules",
       "Audit allow-list",
-      "Dependabot and the pull request title check",
       "Workflow rules",
     ],
     "docs/standards/github-settings.md": [
@@ -608,7 +606,6 @@ check("pr-title.yml passes the title through env; no script holds an expression"
   if (!/^\s*PR_TITLE:\s*\$\{\{\s*github\.event\.pull_request\.title\s*\}\}\s*$/m.test(text)) {
     problems.push("pr-title.yml: PR_TITLE must be set from the pull request title under env");
   }
-  if (!text.includes("dependabot[bot]")) problems.push("pr-title.yml: must skip Dependabot pull requests");
   if (!/commitlint/.test(text)) problems.push("pr-title.yml: must run commitlint");
 
   for (const file of WORKFLOWS) {
@@ -678,57 +675,7 @@ check("secrets.yml scans the full history with the hook's gitleaks version (D-23
   return problems;
 });
 
-// 12. Dependabot (SEC-01, D-22)
-check("dependabot.yml covers every ecosystem with the routine group and chore prefix (D-22)", () => {
-  const problems = [];
-  const text = stripComments(read(".github/dependabot.yml"));
-  if (!/^version:\s*2\s*$/m.test(text)) problems.push("dependabot.yml: version must be 2");
-
-  const entries = topLevelBlock(text, "updates")
-    .split(/^ {2}- (?=package-ecosystem:)/m)
-    .slice(1)
-    .map((entry) => ({
-      ecosystem: /package-ecosystem:\s*"?([\w-]+)"?/.exec(entry)?.[1],
-      directory: /directory:\s*"?([^"\s]+)"?/.exec(entry)?.[1],
-      text: entry,
-    }));
-
-  const wanted = [
-    ["npm", "/"],
-    ["npm", "/frontend"],
-    ["npm", "/backend"],
-    ["github-actions", "/"],
-    ["docker", "/frontend"],
-    ["docker", "/backend"],
-    ["docker-compose", "/"],
-    ["pub", "/mobile"],
-  ];
-  for (const [ecosystem, directory] of wanted) {
-    if (!entries.some((entry) => entry.ecosystem === ecosystem && entry.directory === directory)) {
-      problems.push(`dependabot.yml: no ${ecosystem} entry for ${directory}`);
-    }
-  }
-  for (const entry of entries) {
-    const label = `${entry.ecosystem} ${entry.directory}`;
-    if (!/prefix:\s*"?chore"?\s*$/m.test(entry.text)) problems.push(`dependabot.yml ${label}: commit-message prefix must be chore`);
-    if (!/interval:\s*"?weekly"?/.test(entry.text)) problems.push(`dependabot.yml ${label}: interval must be weekly`);
-    if (entry.ecosystem === "npm") {
-      const group = /^ {6}routine:\s*$([\s\S]*?)(?=^ {4}\S|(?![\s\S]))/m.exec(entry.text)?.[1];
-      if (group === undefined) {
-        problems.push(`dependabot.yml ${label}: needs a group named routine`);
-      } else {
-        if (!/applies-to:\s*version-updates/.test(group)) problems.push(`dependabot.yml ${label}: routine must apply to version-updates`);
-        const types = /update-types:\s*\[([^\]]*)\]/.exec(group)?.[1] ?? "";
-        if (!/minor/.test(types) || !/patch/.test(types) || /major/.test(types)) {
-          problems.push(`dependabot.yml ${label}: routine must include minor and patch updates only`);
-        }
-      }
-    }
-  }
-  return problems;
-});
-
-// 13. Relative links resolve
+// 12. Relative links resolve
 check("Every relative link in README, CONTRIBUTING, SECURITY and docs resolves", () => {
   const problems = [];
   const files = [
@@ -756,7 +703,7 @@ check("Every relative link in README, CONTRIBUTING, SECURITY and docs resolves",
   return problems;
 });
 
-// 14. Repository hygiene
+// 13. Repository hygiene
 check("mobile/ tracks no build output or signing key, no .env is tracked, no email in public policy files", () => {
   const problems = [];
   let tracked;

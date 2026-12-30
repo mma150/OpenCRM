@@ -13,7 +13,7 @@ opencrm/
 ├── mobile/        Flutter app for Android and iOS (Riverpod, dio, go_router)
 ├── docs/          standards/ (these documents) and decisions/ (one-page records)
 ├── scripts/       Repository-level helper scripts
-├── .github/       GitHub Actions workflows, Dependabot config, issue and PR templates
+├── .github/       GitHub Actions workflows, issue and PR templates
 ├── compose.yaml   The whole development stack: db, mailpit, api, web
 ├── .nvmrc         The Node.js major version (24)
 ├── package.json   Tooling-only root package (commit tooling), see below

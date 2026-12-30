@@ -13,7 +13,7 @@ Related: [GitHub repository settings](github-settings.md), [commit standard](com
 | Secret scan, layer 3 | GitHub secret scanning with push protection (repository setting) | Blocks a push that contains a known credential format. |
 | Dependency audit | [`.github/workflows/audit.yml`](../../.github/workflows/audit.yml) (job `audit`) | `pnpm audit --audit-level=high` in both apps, on push, pull request and weekly. High and critical fail; moderate and low are only reported. |
 | Dependency review | the same workflow (job `dependency-review`) | Fails a pull request that introduces a dependency with a high or critical advisory. |
-| Dependency updates | [`.github/dependabot.yml`](../../.github/dependabot.yml) | One grouped weekly pull request per app (the mobile app's `pub` packages included) for routine updates; security updates open immediately and alone. |
+| Dependency updates | By hand, with the owner's approval | There is no update bot. A failing `audit` job is the signal that a package needs a new version. |
 | Code scanning | [`.github/workflows/codeql.yml`](../../.github/workflows/codeql.yml) (job `analyze`) | CodeQL for JavaScript and TypeScript on pull requests, on pushes to `main` and weekly. |
 | Disclosure path | [`SECURITY.md`](../../SECURITY.md) | Tells a reporter how to report a vulnerability privately. |
 | Repository consistency | [`scripts/verify-foundation.mjs`](../../scripts/verify-foundation.mjs) (`pnpm verify:foundation`) | Fails when a workflow loses a security rule, for example `continue-on-error` or an inlined pull request title. |
@@ -31,7 +31,7 @@ Secrets are caught in three places, because each layer has a gap the next one co
 
 - **Exact pins.** Every version in the three `package.json` files is exact (no `^`, `~`, `*` or `latest`). Each app and the repository root have their own `pnpm-lock.yaml`, and installs use `--frozen-lockfile` (CI always does). `pnpm verify:foundation` checks the pins.
 - **Owner approval.** Adding, removing or changing a dependency, a version, a `pnpm-workspace.yaml` or a lockfile needs the owner's approval, and the package name must be checked on npmjs.com first. A failed install is a reason to stop and check the name, never to try a similar one.
-- **The mobile app follows the same rules with Flutter's tools.** Every version in `mobile/pubspec.yaml` is exact, `mobile/pubspec.lock` is committed, CI installs with `flutter pub get --enforce-lockfile`, and the Flutter version itself is pinned in `environment.flutter` and in the `mobile` job (`pnpm verify:foundation` checks the pins and that the two Flutter versions agree). Approved packages: `flutter_riverpod`, `dio`, `go_router`, `flutter_secure_storage`, `intl`, `share_plus` (approved on 2026-10-14), and `flutter_lints` for development ([decision 0005](../decisions/0005-mobile-app-stack.md)). There is no `pub` counterpart of `pnpm audit` in CI: advisories for pub packages reach the repository through Dependabot alerts.
+- **The mobile app follows the same rules with Flutter's tools.** Every version in `mobile/pubspec.yaml` is exact, `mobile/pubspec.lock` is committed, CI installs with `flutter pub get --enforce-lockfile`, and the Flutter version itself is pinned in `environment.flutter` and in the `mobile` job (`pnpm verify:foundation` checks the pins and that the two Flutter versions agree). Approved packages: `flutter_riverpod`, `dio`, `go_router`, `flutter_secure_storage`, `intl`, `share_plus` (approved on 2026-10-14), and `flutter_lints` for development ([decision 0005](../decisions/0005-mobile-app-stack.md)). There is no `pub` counterpart of `pnpm audit` in CI: check the packages by hand when you update them.
 - **Backend packages approved later.** `pdfkit` (MIT, the PDF of quotes and invoices) and `@types/pdfkit` (MIT, development) were approved by the owner for QUOT-03 and pinned on 2026-10-14 after checking the names on npmjs.com. pdfkit brings `fontkit`, `linebreak`, `png-js`, `fflate`, `@noble/hashes`, `@noble/ciphers` and their own small dependencies; none of them runs an install script, so `allowBuilds` did not change.
 - **Install scripts (`allowBuilds`).** pnpm 11 blocks install scripts except for the packages listed in each app's `pnpm-workspace.yaml`:
 
@@ -40,7 +40,7 @@ Secrets are caught in three places, because each layer has a gap the next one co
   | `backend/` | `@prisma/engines`, `prisma`, `esbuild` |
   | `frontend/` | `unrs-resolver`, `sharp` |
 
-- **Release age.** pnpm refuses a release younger than one day (`minimumReleaseAge`). Two shadcn releases were younger on 2026-10-08 and are listed in `minimumReleaseAgeExclude` in `frontend/pnpm-workspace.yaml` (`shadcn@4.21.4`, `@shadcn/registry@0.1.3`). Remove both lines once the releases are a day old. Dependabot has a two-day `cooldown` so that its lockfile pull requests do not pick a release pnpm would refuse.
+- **Release age.** pnpm refuses a release younger than one day (`minimumReleaseAge`). Two shadcn releases were younger on 2026-10-08 and are listed in `minimumReleaseAgeExclude` in `frontend/pnpm-workspace.yaml` (`shadcn@4.21.4`, `@shadcn/registry@0.1.3`). Remove both lines once the releases are a day old.
 - **Overrides.** Two transitive packages reach the backend through the Prisma CLI with a high advisory on the day the dependencies were pinned. They are overridden in `backend/pnpm-workspace.yaml`:
 
   | Override | Version forced | Why | Remove when |
@@ -48,7 +48,7 @@ Secrets are caught in three places, because each layer has a gap the next one co
   | `deepmerge-ts` | `>=8.0.0` | Patched version of a transitive dependency of the Prisma CLI | A Prisma release depends on a patched `deepmerge-ts` itself. Delete the override, run `pnpm install` and `pnpm audit --audit-level=high` in `backend/`; if it exits 0, keep it deleted. |
   | `mysql2` | `>=3.23.1` | Patched version of a transitive dependency of the Prisma CLI | The same test with `mysql2`. |
 
-- **Ignored majors in Dependabot.** `typescript` (both apps; typescript-eslint does not support TypeScript 7), `@types/node` (both apps; it must follow the Node major in `.nvmrc`) and, in the backend, `prisma`, `@prisma/client` and `@prisma/adapter-pg` (Prisma 8 is a deliberate migration). Remove an entry from `.github/dependabot.yml` when that migration is planned.
+- **Majors to hold back.** `typescript` (both apps; typescript-eslint does not support TypeScript 7), `@types/node` (both apps; it must follow the Node major in `.nvmrc`) and, in the backend, `prisma`, `@prisma/client` and `@prisma/adapter-pg` (Prisma 8 is a deliberate migration). Do not update these as part of a routine change.
 
 ## Audit allow-list
 
@@ -60,10 +60,6 @@ Secrets are caught in three places, because each layer has a gap the next one co
 
 The matching entry is `auditConfig.ignoreGhsas` in `frontend/pnpm-workspace.yaml`; remove it together with this row when a patched `braces` is in the lockfile. The backend has no ignore.
 
-## Dependabot and the pull request title check
-
-The `pr-title` job checks the pull request title and its commits against the [commit standard](commits.md). Dependabot pull requests are **exempt**: its titles are forced to start with `chore:` by `commit-message.prefix` in `.github/dependabot.yml`, but a title such as `chore: bump @prisma/adapter-pg from 7.10.0 to 7.10.1` can pass 72 characters when the package name is long. The job is skipped for pull requests opened by `dependabot[bot]`, and a skipped job counts as passed for a required check. Dependabot pull requests still have to pass `frontend`, `backend`, `analyze`, `dependency-review`, `gitleaks` and `audit`.
-
 ## Workflow rules
 
 - **Read-only token.** Every workflow starts with `permissions: contents: read`. Only the CodeQL job adds `security-events: write`.
@@ -73,7 +69,7 @@ The `pr-title` job checks the pull request title and its commits against the [co
 
 ### Third-party actions and images
 
-Actions are pinned by major version tag; Dependabot's `github-actions` entry keeps them current. Pinning by full commit SHA is stricter and is an option for the owner later (Dependabot maintains SHA pins too).
+Actions are pinned by major version tag and updated by hand. Pinning by full commit SHA is stricter and is an option for the owner later.
 
 | Used for | Reference | Confirmed |
 | --- | --- | --- |
