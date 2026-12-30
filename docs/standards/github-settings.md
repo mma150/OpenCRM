@@ -28,8 +28,6 @@ Under **Settings**:
 | Where | Setting | Value |
 | --- | --- | --- |
 | Advanced Security (or Code security) | Dependency graph | On |
-| Advanced Security | Dependabot alerts | On |
-| Advanced Security | Dependabot security updates | On |
 | Advanced Security | Secret scanning | On |
 | Advanced Security | **Push protection** (under secret scanning) | On |
 | Advanced Security | Private vulnerability reporting | On. [`SECURITY.md`](../../SECURITY.md) tells reporters to use it. |
@@ -39,8 +37,6 @@ Under **Settings**:
 | General -> Pull Requests | Allow rebase merging | Off |
 | General -> Pull Requests | Default commit message for squash merging | **Pull request title** (the other options copy commit bodies, which may carry a forbidden `Co-authored-by` line) |
 | General -> Pull Requests | Automatically delete head branches | On |
-
-Dependabot version updates need no switch: they start when [`.github/dependabot.yml`](../../.github/dependabot.yml) is on the default branch.
 
 ## Branch protection for main
 
@@ -73,7 +69,7 @@ Notes:
 
 - GitHub only offers a check in the picker after it has run once, so open a first pull request (for example the "Bad title" test below), let all workflows run, and then add the checks.
 - Both app checks always run, whichever app a pull request changes. There are no path filters on purpose: a required check that a filter skipped never reports and would block the pull request forever. A change that touches only documentation still reports `frontend` and `backend`.
-- `pr-title` is skipped for Dependabot pull requests, and `dependency-review` only runs on pull requests. A skipped job counts as passed.
+- `pr-title` and `dependency-review` only run on pull requests. A skipped job counts as passed.
 
 ## After the first push
 
@@ -81,12 +77,11 @@ These can only be checked on GitHub. Each takes about a minute.
 
 1. **CI runs green (CI-01).** Open the **Actions** tab on the push. `ci` shows `frontend` and `backend`; `audit`, `secrets` and `codeql` run too.
 2. **A bad pull request title fails (CI-02).** Open a throwaway pull request titled `Bad title`. `pr-title` fails. Edit the title to `chore: test title check`; the check runs again and passes.
-3. **Dependabot is active (SEC-01).** **Insights -> Dependency graph -> Dependabot** lists the ecosystems from `dependabot.yml` (npm for `/`, `/frontend` and `/backend`, GitHub Actions, Docker, Docker Compose) and shows no configuration error.
-4. **CodeQL runs (SEC-02).** The first run appears under **Security -> Code scanning**, for the pull request and for the push to `main`.
-5. **Secrets are blocked (SEC-03).** With push protection on, push a commit that contains a made-up credential to a throwaway branch and confirm GitHub blocks the push; also confirm the `gitleaks` job ran.
-6. **Branch protection works (CTB-05).** A pull request cannot be merged without the seven checks and one approval, and only the squash button is offered.
-7. **Security links work.** In **Issues -> New issue**, the **Report a security vulnerability** link (from [`.github/ISSUE_TEMPLATE/config.yml`](../../.github/ISSUE_TEMPLATE/config.yml)) opens the private vulnerability report form, and **Security -> Report a vulnerability** is available. Private vulnerability reporting must be switched on (see [Repository settings](#repository-settings)); GitHub offers it for public repositories.
-8. **Weekly runs.** After the first Monday, `codeql` and `audit` show a scheduled run, and Dependabot has opened its grouped pull requests (one per app). Dependabot re-checking an unchanged manifest must not open a duplicate pull request.
+3. **CodeQL runs (SEC-02).** The first run appears under **Security -> Code scanning**, for the pull request and for the push to `main`.
+4. **Secrets are blocked (SEC-03).** With push protection on, push a commit that contains a made-up credential to a throwaway branch and confirm GitHub blocks the push; also confirm the `gitleaks` job ran.
+5. **Branch protection works (CTB-05).** A pull request cannot be merged without the seven checks and one approval, and only the squash button is offered.
+6. **Security links work.** In **Issues -> New issue**, the **Report a security vulnerability** link (from [`.github/ISSUE_TEMPLATE/config.yml`](../../.github/ISSUE_TEMPLATE/config.yml)) opens the private vulnerability report form, and **Security -> Report a vulnerability** is available. Private vulnerability reporting must be switched on (see [Repository settings](#repository-settings)); GitHub offers it for public repositories.
+7. **Weekly runs.** After the first Monday, `codeql` and `audit` show a scheduled run.
 
 ## If the repository is private
 
@@ -97,7 +92,6 @@ Several checks rely on features that are free for public repositories and need *
 | CodeQL code scanning (`analyze`) | Free | Needs GitHub Advanced Security. Without it the `analyze` job cannot upload results; remove it from the required checks. |
 | Dependency review (`dependency-review`) | Free | Needs GitHub Advanced Security. Without it the job fails; remove it from the required checks and rely on `audit`. |
 | Secret scanning and push protection | Free | Needs GitHub Advanced Security. The `gitleaks` job and the pre-commit hook still work, so two of the three layers remain. |
-| Dependabot alerts, security updates, version updates | Free | Free |
 | `frontend`, `backend`, `pr-title`, `audit`, `gitleaks` | Work | Work (they use GitHub-hosted runners, whose minutes are limited on a free private plan) |
 
 Without GitHub Advanced Security the dependency gate is the `audit` job alone, and code scanning is not available. Decide whether that is acceptable before making the repository private.

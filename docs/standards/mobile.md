@@ -551,7 +551,6 @@ Both are for `role.seesTeamOverview` (Admin, Sales Manager, Read-only: a Read-on
 | A tap must land on its target | `hitTestWarningShouldBeFatal` in `pumpApp` |
 | A request the test did not expect fails it | `FakeApi.unhandled`, checked by `pumpApp` |
 | Exact dependency versions, a committed lockfile, the Flutter version equal in `pubspec.yaml` and CI | `pnpm verify:foundation`; `flutter pub get --enforce-lockfile` in CI |
-| Weekly dependency updates | The `pub` entry in [`.github/dependabot.yml`](../../.github/dependabot.yml) |
 | Custom fields: a control per type, the required check, a removed option kept, only changed keys sent, server messages under the field | `custom_fields_form_test.dart`, and a test per record form |
 | A session that ended signs out by the code, not by HTTP 401 | `dio_api_client_test.dart`, `auth_controller_test.dart`, `auth_screens_test.dart` |
 | The next person on a phone never sees the last one's data | `shell_test.dart` |

@@ -33,5 +33,5 @@ The patterns are written down once, with copyable code, in the [mobile standard]
 - **One session model for both clients.** The token is the web's session token: signing out, deactivating a user and resetting a password end a phone's session at once, and there is no refresh token to manage. A stolen phone token is as strong as a stolen cookie until it is ended; it is kept in the platform's secure storage and Android backups are off.
 - **The token route answers a session token in a body**, which the cookie route deliberately never does. It sets no cookie, so it cannot sign a browser in, and the origin check still refuses it from another site.
 - **Things the approved packages cannot do are left out**, not worked around: opening a link, dialling a number (`url_launcher`), the device's IANA time zone name (`flutter_timezone`; the app sends its UTC offset, which the API accepts). Each is listed in the [mobile standard](../standards/mobile.md#what-is-not-here-yet) for the owner to decide.
-- **Riverpod 3 and go_router move quickly.** Major updates arrive as their own Dependabot pull requests and are a deliberate migration.
+- **Riverpod 3 and go_router move quickly.** Major updates are done by hand and are a deliberate migration.
 - It is costly to reverse: every feature's data layer and screens are written to these patterns.
